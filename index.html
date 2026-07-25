@@ -6,322 +6,324 @@
   <title>AiVtuberAgent — AI 驱动的虚拟主播桌面应用</title>
   <meta name="description" content="AiVtuberAgent 是一款开源的 AI 虚拟主播桌面应用，支持 Live2D/VRM 角色渲染、多智能体协作、Bilibili 直播、GPT-SoVITS 语音合成。">
   <style>
-    :root {
-      --bg: #09090b;
-      --bg-card: #121214;
-      --bg-elevated: #18181b;
-      --border: rgba(255,255,255,0.06);
-      --border-hover: rgba(255,255,255,0.12);
-      --text-primary: #fafafa;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --accent: #22d3ee;
-      --accent-soft: rgba(34,211,238,0.10);
-      --accent-glow: rgba(34,211,238,0.20);
-      --accent-gradient: linear-gradient(135deg, #22d3ee, #6366f1);
-    }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; background: var(--bg); }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text-primary);
+      background: #fafafa;
+      color: #18181b;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    /* ── Grid Background ── */
-    .bg-grid {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
-      background-image: linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 25%, transparent 70%);
+    @media (prefers-color-scheme: dark) {
+      body { background: #09090b; color: #fafafa; }
     }
 
-    .bg-glow {
-      position: fixed; top: -20%; left: 50%; transform: translateX(-50%);
-      width: 800px; height: 500px; pointer-events: none; z-index: 0;
-      background: radial-gradient(ellipse, rgba(34,211,238,0.04) 0%, transparent 70%);
-    }
-
-    /* ── Navbar ── */
+    /* ── Nav ── */
     .nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      height: 60px; display: flex; align-items: center; justify-content: space-between;
-      padding: 0 32px;
-      background: rgba(9,9,11,0.82); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      height: 56px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(250,250,250,0.82); backdrop-filter: blur(14px);
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .nav { background: rgba(9,9,11,0.82); border-bottom-color: #27272a; }
     }
 
     .nav-brand {
       display: flex; align-items: center; gap: 10px;
-      text-decoration: none; color: var(--text-primary);
+      text-decoration: none; color: inherit; font-size: 15px; font-weight: 600;
     }
 
     .nav-logo {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: var(--accent-gradient);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 16px; color: #09090b;
+      width: 30px; height: 30px; border-radius: 7px;
+      background: #18181b; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; color: #fafafa;
     }
 
-    .nav-name {
-      font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+    @media (prefers-color-scheme: dark) {
+      .nav-logo { background: #fafafa; color: #09090b; }
     }
 
-    .nav-links { display: flex; gap: 6px; align-items: center; }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
 
     .nav-links a {
-      color: var(--text-secondary); text-decoration: none;
-      font-size: 13px; font-weight: 500; padding: 6px 14px;
-      border-radius: 6px; transition: all 0.2s;
+      color: #71717a; text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 6px 14px; border-radius: 6px; transition: color 0.2s;
     }
 
-    .nav-links a:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+    .nav-links a:hover { color: #18181b; }
+
+    @media (prefers-color-scheme: dark) {
+      .nav-links a { color: #a1a1aa; }
+      .nav-links a:hover { color: #fafafa; }
+    }
 
     .nav-cta {
-      background: var(--text-primary) !important; color: #09090b !important;
-      font-weight: 600 !important; margin-left: 8px;
-    }
-    .nav-cta:hover { opacity: 0.9; background: var(--text-primary) !important; }
-
-    /* ── Section ── */
-    .section {
-      position: relative; z-index: 1;
-      padding: 100px 32px; max-width: 1000px; margin: 0 auto;
+      background: #18181b !important; color: #fafafa !important;
+      font-weight: 600 !important; border-radius: 9999px !important;
+      padding: 7px 18px !important;
     }
 
-    .section-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
-      text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
-      margin-bottom: 8px; line-height: 1.2;
-    }
-
-    .section-desc {
-      font-size: 15px; color: var(--text-secondary);
-      max-width: 560px; line-height: 1.6;
+    @media (prefers-color-scheme: dark) {
+      .nav-cta { background: #fafafa !important; color: #09090b !important; }
     }
 
     /* ── Hero ── */
     .hero {
-      position: relative; z-index: 1;
       min-height: 100vh; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
-      padding: 100px 32px 80px;
+      padding: 100px 28px 80px;
     }
 
     .hero-badge {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 14px; border: 1px solid var(--border);
-      border-radius: 20px; font-size: 12px; color: var(--text-secondary);
-      margin-bottom: 28px; background: rgba(255,255,255,0.02);
-    }
-
-    .hero-badge-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
+      font-size: 12px; color: #a1a1aa; letter-spacing: 0.18em;
+      text-transform: uppercase; margin-bottom: 32px;
     }
 
     .hero-title {
-      font-size: clamp(38px, 7vw, 64px); font-weight: 800;
-      letter-spacing: -0.03em; line-height: 1.08;
-      max-width: 720px; margin-bottom: 20px;
-    }
-
-    .hero-title .gradient {
-      background: var(--accent-gradient);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
+      font-size: clamp(40px, 7vw, 64px); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 24px;
     }
 
     .hero-subtitle {
-      font-size: 17px; color: var(--text-secondary);
-      max-width: 520px; line-height: 1.7; margin-bottom: 36px;
+      font-size: 17px; color: #71717a; max-width: 520px;
+      line-height: 1.7; margin-bottom: 40px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .hero-subtitle { color: #a1a1aa; }
     }
 
     .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 
     .btn {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 12px 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px; border-radius: 9999px;
       font-size: 14px; font-weight: 600; text-decoration: none;
       cursor: pointer; transition: all 0.2s; border: none;
-      letter-spacing: -0.01em;
     }
 
     .btn-primary {
-      background: var(--text-primary); color: #09090b;
+      background: #18181b; color: #fafafa;
     }
-    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:hover { background: #27272a; }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-primary { background: #fafafa; color: #09090b; }
+      .btn-primary:hover { background: #e4e4e7; }
+    }
 
     .btn-outline {
-      border: 1px solid var(--border-hover); color: var(--text-primary);
-      background: transparent;
+      border: 1px solid #d4d4d8; color: #18181b; background: transparent;
     }
-    .btn-outline:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.03); }
+    .btn-outline:hover { border-color: #a1a1aa; background: #f4f4f5; }
 
-    .btn-icon { width: 16px; height: 16px; flex-shrink: 0; }
-
-    /* ── Stats ── */
-    .stats { display: flex; gap: 44px; justify-content: center; margin-top: 60px; flex-wrap: wrap; }
-
-    .stat { text-align: center; }
-
-    .stat-value {
-      font-size: 26px; font-weight: 700; color: var(--accent);
-      line-height: 1; margin-bottom: 4px;
+    @media (prefers-color-scheme: dark) {
+      .btn-outline { border-color: #27272a; color: #fafafa; }
+      .btn-outline:hover { border-color: #52525b; background: rgba(255,255,255,0.03); }
     }
 
-    .stat-label {
-      font-size: 11px; color: var(--text-muted);
-      letter-spacing: 0.08em; text-transform: uppercase;
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .hero-platforms {
+      margin-top: 60px; font-size: 13px; color: #a1a1aa;
     }
 
-    /* ── Feature Cards ── */
-    .features-grid {
+    /* ── Section ── */
+    .section {
+      padding: 100px 28px; max-width: 960px; margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: #a1a1aa; margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 30px; font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: 8px; line-height: 1.2;
+    }
+
+    .section-desc {
+      font-size: 15px; color: #71717a; max-width: 520px; line-height: 1.6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .section-desc { color: #a1a1aa; }
+    }
+
+    /* ── Feature Cards (3-col) ── */
+    .cards-3 {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 14px; margin-top: 40px;
+      gap: 12px; margin-top: 48px;
     }
 
-    .feature-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 26px; transition: all 0.3s;
+    .card-3 {
+      display: flex; flex-direction: column; align-items: flex-start;
     }
 
-    .feature-card:hover {
-      border-color: var(--border-hover);
-      background: var(--bg-elevated);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    .card-3 .icon-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid #d4d4d8; display: flex; align-items: center;
+      justify-content: center; margin-bottom: 16px;
     }
 
-    .feature-icon {
-      width: 40px; height: 40px; border-radius: 8px;
-      background: var(--accent-soft); border: 1px solid rgba(34,211,238,0.15);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 19px; margin-bottom: 14px;
+    @media (prefers-color-scheme: dark) {
+      .card-3 .icon-circle { border-color: #27272a; }
     }
 
-    .feature-card h3 {
-      font-size: 16px; font-weight: 600; margin-bottom: 6px;
-      letter-spacing: -0.01em;
+    .card-3 .icon-circle svg {
+      width: 18px; height: 18px; color: #71717a;
     }
 
-    .feature-card p {
-      font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+    .card-3 h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+
+    .card-3 p {
+      font-size: 13px; color: #71717a; line-height: 1.6;
     }
 
-    /* ── Tech Pills ── */
-    .tech-section {
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-card);
+    @media (prefers-color-scheme: dark) {
+      .card-3 p { color: #a1a1aa; }
     }
 
-    .tech-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 12px; margin-top: 36px;
+    /* ── Feature Grid (2×4) ── */
+    .features-2x4 {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 0; margin-top: 48px;
     }
 
-    .tech-item {
-      background: var(--bg-elevated); border: 1px solid var(--border);
-      border-radius: 8px; padding: 18px; text-align: center;
-      transition: all 0.25s;
+    .feat-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 0;
     }
 
-    .tech-item:hover { border-color: var(--border-hover); }
+    .feat-item svg {
+      width: 15px; height: 15px; color: #a1a1aa; flex-shrink: 0; margin-top: 2px;
+    }
 
-    .tech-icon { font-size: 24px; margin-bottom: 8px; }
+    .feat-item h4 { font-size: 14px; font-weight: 600; }
 
-    .tech-name { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+    .feat-item p {
+      font-size: 13px; color: #71717a; margin-top: 2px; line-height: 1.5;
+    }
 
-    .tech-desc { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    @media (prefers-color-scheme: dark) {
+      .feat-item p { color: #a1a1aa; }
+    }
 
     /* ── Steps ── */
     .steps {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 14px; margin-top: 36px;
+      gap: 48px; margin-top: 48px;
     }
 
-    .step-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 28px 24px;
+    .step { display: flex; gap: 16px; }
+
+    .step-num {
+      font-size: 36px; font-weight: 800; line-height: 1;
+      color: #d4d4d8;
     }
 
-    .step-number {
-      font-size: 40px; font-weight: 800; line-height: 1;
-      background: var(--accent-gradient);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; opacity: 0.6; margin-bottom: 10px;
+    @media (prefers-color-scheme: dark) {
+      .step-num { color: #27272a; }
     }
 
-    .step-card h3 {
-      font-size: 16px; font-weight: 600; margin-bottom: 6px;
+    .step h3 { font-size: 15px; font-weight: 600; }
+
+    .step p {
+      font-size: 13px; color: #71717a; margin-top: 4px; line-height: 1.6;
     }
 
-    .step-card p {
-      font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+    @media (prefers-color-scheme: dark) {
+      .step p { color: #a1a1aa; }
+    }
+
+    /* ── Download ── */
+    .download-card {
+      background: #fff; border: 1px solid #e4e4e7;
+      border-radius: 12px; padding: 36px; margin-top: 36px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .download-card { background: #0c0c0f; border-color: #27272a; }
+    }
+
+    .download-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+
+    .download-info p { font-size: 13px; color: #71717a; }
+
+    @media (prefers-color-scheme: dark) {
+      .download-info p { color: #a1a1aa; }
     }
 
     /* ── Footer ── */
     .footer {
-      border-top: 1px solid var(--border); padding: 48px 32px 36px;
-      position: relative; z-index: 1;
+      border-top: 1px solid #e4e4e7;
+      padding: 56px 28px 40px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .footer { border-top-color: #27272a; }
     }
 
     .footer-inner {
-      max-width: 1000px; margin: 0 auto;
+      max-width: 960px; margin: 0 auto;
       display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
       gap: 40px;
     }
 
     .footer-brand p {
-      font-size: 13px; color: var(--text-muted);
-      max-width: 240px; margin-top: 8px; line-height: 1.6;
+      font-size: 13px; color: #a1a1aa; max-width: 240px;
+      margin-top: 8px; line-height: 1.6;
     }
 
     .footer-col h4 {
       font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px;
+      text-transform: uppercase; color: #a1a1aa; margin-bottom: 14px;
     }
 
     .footer-col a {
-      display: block; font-size: 13px; color: var(--text-secondary);
+      display: block; font-size: 13px; color: #71717a;
       text-decoration: none; margin-bottom: 8px; transition: color 0.2s;
     }
 
-    .footer-col a:hover { color: var(--text-primary); }
+    .footer-col a:hover { color: #18181b; }
 
-    .footer-bottom {
-      max-width: 1000px; margin: 32px auto 0;
-      padding-top: 24px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px;
+    @media (prefers-color-scheme: dark) {
+      .footer-col a { color: #a1a1aa; }
+      .footer-col a:hover { color: #fafafa; }
     }
 
-    .footer-bottom span { font-size: 12px; color: var(--text-muted); }
+    .footer-bottom {
+      max-width: 960px; margin: 36px auto 0;
+      padding-top: 24px; border-top: 1px solid #e4e4e7;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; font-size: 12px; color: #a1a1aa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .footer-bottom { border-top-color: #27272a; }
+    }
 
     /* ── Responsive ── */
     @media (max-width: 768px) {
-      .features-grid, .steps { grid-template-columns: 1fr; }
-      .tech-grid { grid-template-columns: repeat(2, 1fr); }
-      .footer-inner { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .cards-3, .steps { grid-template-columns: 1fr; }
+      .features-2x4 { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
       .section-title { font-size: 26px; }
       .hero-title { font-size: clamp(28px, 9vw, 44px); }
-      .nav { padding: 0 16px; }
-      .nav-links a:not(.nav-cta) { display: none; }
-      .stats { gap: 28px; }
       .section { padding: 72px 20px; }
       .hero { padding: 80px 20px 60px; }
+      .download-card { flex-direction: column; align-items: flex-start; }
+      .nav-links a:not(.nav-cta) { display: none; }
     }
 
     @media (max-width: 480px) {
@@ -331,18 +333,15 @@
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-glow"></div>
 
-  <!-- Navigation -->
+  <!-- Nav -->
   <nav class="nav">
     <a href="#" class="nav-brand">
       <div class="nav-logo">A</div>
-      <span class="nav-name">AiVtuberAgent</span>
+      AiVtuberAgent
     </a>
     <div class="nav-links">
       <a href="#features">功能</a>
-      <a href="#tech">技术栈</a>
       <a href="#quickstart">快速开始</a>
       <a href="#download" class="nav-cta">下载</a>
     </div>
@@ -350,162 +349,138 @@
 
   <!-- Hero -->
   <section class="hero">
-    <div class="hero-badge">
-      <span class="hero-badge-dot"></span>
-      开源 · 免费 · Windows
-    </div>
-    <h1 class="hero-title">
-      让你的 AI 虚拟主播<br>
-      <span class="gradient">真正活起来</span>
-    </h1>
+    <p class="hero-badge">Live2D · VRM · 多智能体 · Bilibili</p>
+    <h1 class="hero-title">AI 驱动的<br>虚拟主播</h1>
     <p class="hero-subtitle">
-      集成 Live2D / VRM 角色渲染、多智能体 AI 协作、Bilibili 直播弹幕互动、
-      GPT-SoVITS 语音合成的一站式虚拟主播桌面应用。
+      集成角色渲染、多智能体协作、直播弹幕互动、
+      AI 语音合成的一站式桌面应用。
     </p>
     <div class="hero-buttons">
       <a href="https://github.com/AuthourAkson/AI_Vtuber_Agenty" class="btn btn-primary" target="_blank" rel="noopener">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
         GitHub
       </a>
       <a href="#download" class="btn btn-outline">
-        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         下载
       </a>
     </div>
-    <div class="stats">
-      <div class="stat"><div class="stat-value">2</div><div class="stat-label">角色引擎</div></div>
-      <div class="stat"><div class="stat-value">16</div><div class="stat-label">主题预设</div></div>
-      <div class="stat"><div class="stat-value">5+</div><div class="stat-label">LLM 提供商</div></div>
-      <div class="stat"><div class="stat-value">3</div><div class="stat-label">语言支持</div></div>
+    <p class="hero-platforms">支持 Windows 10/11 · 完全免费开源</p>
+  </section>
+
+  <!-- Core Capabilities (3 cards, like wenzflow 核心模块) -->
+  <section class="section">
+    <p class="section-label">核心能力</p>
+    <h2 class="section-title">一个应用，三种角色</h2>
+    <div class="cards-3">
+      <div class="card-3">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="14.83" y1="9.17" x2="18.36" y2="5.64"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+        </div>
+        <h3>角色渲染</h3>
+        <p>Live2D Cubism 和 VRM 3D 双引擎，嘴型同步、眼球追踪、Chroma Key 绿幕抠像。</p>
+      </div>
+      <div class="card-3">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M13 8l4 4-4 4"/></svg>
+        </div>
+        <h3>AI 对话</h3>
+        <p>WenzAgent 多智能体协作，工具调用与技能库，持久记忆与上下文理解。</p>
+      </div>
+      <div class="card-3">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h3>直播互动</h3>
+        <p>Bilibili 弹幕实时接入，智能自动回复，Setlist 歌单，边直播边对话。</p>
+      </div>
     </div>
   </section>
 
-  <!-- Features -->
+  <!-- Features (2x4 grid, like wenzflow 功能) -->
   <section class="section" id="features">
-    <div class="section-label">核心能力</div>
-    <h2 class="section-title">一站式 VTuber 工具链</h2>
-    <p class="section-desc">从 AI 对话到直播推流，为虚拟创作者打造的完整工作流。</p>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">🎭</div>
-        <h3>Live2D &amp; VRM</h3>
-        <p>双引擎角色渲染，支持 Live2D Cubism 和 VRM 3D 模型。实时嘴型同步、眼球追踪、Chroma Key 绿幕抠像。</p>
+    <p class="section-label">功能</p>
+    <h2 class="section-title">专注每一件小事</h2>
+    <div class="features-2x4">
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+        <div><h4>Windows 桌面</h4><p>原生 Flutter 应用，支持 Windows 10/11</p></div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🧠</div>
-        <h3>多智能体协作</h3>
-        <p>WenzAgent 驱动的多 Agent 编排，支持工具调用、技能库、持久记忆，让 AI 真正理解上下文。</p>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        <div><h4>多 Agent 协作</h4><p>工具调用、技能库、持久记忆</p></div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🎙️</div>
-        <h3>语音合成</h3>
-        <p>EdgeTTS 即时合成 + GPT-SoVITS v2pro AI 语音克隆，支持 RVC 变声，让你的角色拥有独特声线。</p>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <div><h4>GPT-SoVITS 语音</h4><p>AI 语音克隆 + RVC 变声</p></div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">📺</div>
-        <h3>Bilibili 直播</h3>
-        <p>实时弹幕接入，智能自动回复，Setlist 歌单自动化。滑动窗口 / 顺序回复双模式。</p>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        <div><h4>Bilibili 直播</h4><p>弹幕接入、自动回复、歌单</p></div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🎨</div>
-        <h3>16 套主题</h3>
-        <p>完整的明暗主题系统，16 种精心设计的配色预设。中 / 英 / 繁三语 i18n 国际化。</p>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><h4>本地优先</h4><p>数据存本地，无需云端依赖</p></div>
       </div>
-      <div class="feature-card">
-        <div class="feature-icon">🖥️</div>
-        <h3>桌面桌宠</h3>
-        <p>原生透明悬浮窗，支持点击穿透和眼球追踪。Chroma Key 模式无缝融入 OBS 推流画面。</p>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <div><h4>三语 i18n</h4><p>简体中文 · 繁體中文 · English</p></div>
+      </div>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+        <div><h4>16 套主题</h4><p>完整明暗主题 + 配色预设</p></div>
+      </div>
+      <div class="feat-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <div><h4>桌面桌宠</h4><p>原生透明悬浮窗 + 眼球追踪</p></div>
       </div>
     </div>
   </section>
-
-  <!-- Tech Stack -->
-  <div class="tech-section" id="tech">
-    <section class="section">
-      <div class="section-label">技术栈</div>
-      <h2 class="section-title">现代化的技术选型</h2>
-      <p class="section-desc">自包含 Dart 后端，核心功能无需外部 Python 服务器。</p>
-      <div class="tech-grid">
-        <div class="tech-item">
-          <div class="tech-icon">🪽</div>
-          <div class="tech-name">Flutter Desktop</div>
-          <div class="tech-desc">跨平台 UI 框架</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🧩</div>
-          <div class="tech-name">WenzAgent SDK</div>
-          <div class="tech-desc">多智能体编排</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🎮</div>
-          <div class="tech-name">PixiJS + Three.js</div>
-          <div class="tech-desc">Live2D / VRM 渲染</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🤖</div>
-          <div class="tech-name">GPT-SoVITS v2pro</div>
-          <div class="tech-desc">AI 语音克隆引擎</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🔌</div>
-          <div class="tech-name">OpenAI 兼容 API</div>
-          <div class="tech-desc">SiliconFlow 等多家</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">📡</div>
-          <div class="tech-name">Bilibili 直播协议</div>
-          <div class="tech-desc">弹幕 &amp; 礼物集成</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🗄️</div>
-          <div class="tech-name">本地 JSON 存储</div>
-          <div class="tech-desc">Steam 风格存档</div>
-        </div>
-        <div class="tech-item">
-          <div class="tech-icon">🌐</div>
-          <div class="tech-name">三语 i18n</div>
-          <div class="tech-desc">简中 / 繁中 / English</div>
-        </div>
-      </div>
-    </section>
-  </div>
 
   <!-- Quick Start -->
   <section class="section" id="quickstart">
-    <div class="section-label">快速开始</div>
-    <h2 class="section-title">三步即可开播</h2>
-    <p class="section-desc">从零到直播，只需几分钟。</p>
+    <p class="section-label">快速开始</p>
+    <h2 class="section-title">三步即可</h2>
     <div class="steps">
-      <div class="step-card">
-        <div class="step-number">01</div>
-        <h3>安装 &amp; 配置</h3>
-        <p>下载 Windows 安装包，配置 LLM API 密钥（SiliconFlow / OpenRouter 或任意 OpenAI 兼容接口）。</p>
+      <div class="step">
+        <div class="step-num">01</div>
+        <div>
+          <h3>下载安装</h3>
+          <p>获取 Windows 安装包，配置 LLM API 密钥，选择模型即可开始。</p>
+        </div>
       </div>
-      <div class="step-card">
-        <div class="step-number">02</div>
-        <h3>加载角色</h3>
-        <p>导入 Live2D 或 VRM 模型，调整 Chroma Key 背景色，配置嘴型同步和眼球追踪参数。</p>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div>
+          <h3>加载角色</h3>
+          <p>导入 Live2D 或 VRM 模型文件，应用自动识别并配置渲染参数。</p>
+        </div>
       </div>
-      <div class="step-card">
-        <div class="step-number">03</div>
-        <h3>开播</h3>
-        <p>连接 Bilibili 直播间，配置自动回复和 Setlist，开始直播。AI 处理对话，你专注内容创作。</p>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div>
+          <h3>开始使用</h3>
+          <p>与 AI 聊天、连接 Bilibili 直播间、开启桌宠 —— 一切就绪。</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Download -->
-  <section class="section" id="download" style="text-align:center;">
-    <div class="section-label">获取</div>
+  <section class="section" id="download">
+    <p class="section-label">获取</p>
     <h2 class="section-title">下载 AiVtuberAgent</h2>
-    <p class="section-desc" style="margin: 0 auto 28px;">适用于 Windows 10/11。完全免费开源。</p>
-    <a href="https://github.com/AuthourAkson/AI_Vtuber_Agenty/releases/latest" class="btn btn-primary" target="_blank" rel="noopener" style="font-size:15px; padding: 14px 32px;">
-      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      从 GitHub Releases 下载
-    </a>
-    <p style="font-size:12px; color:var(--text-muted); margin-top:14px;">
-      或 <a href="https://github.com/AuthourAkson/AI_Vtuber_Agenty" style="color:var(--accent);" target="_blank" rel="noopener">从源码构建</a>
-    </p>
+    <p class="section-desc">核心功能永久免费。适用于 Windows 10/11 x64。</p>
+    <div class="download-card">
+      <div class="download-info">
+        <h4>最新版本</h4>
+        <p>从 GitHub Releases 获取最新构建</p>
+      </div>
+      <a href="https://github.com/AuthourAkson/AI_Vtuber_Agenty/releases/latest" class="btn btn-primary" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        下载
+      </a>
+    </div>
   </section>
 
   <!-- Footer -->
@@ -514,7 +489,7 @@
       <div class="footer-brand">
         <a href="#" class="nav-brand" style="margin-bottom:4px;">
           <div class="nav-logo">A</div>
-          <span class="nav-name">AiVtuberAgent</span>
+          AiVtuberAgent
         </a>
         <p>AI 驱动的虚拟主播桌面应用。Live2D · VRM · 多智能体 · Bilibili 直播。</p>
       </div>
@@ -535,9 +510,10 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 AUAK Studio · Built with Flutter</span>
+      <span>© 2026 AUAK Studio</span>
       <span>Open Source · MIT License</span>
     </div>
   </footer>
+
 </body>
 </html>
